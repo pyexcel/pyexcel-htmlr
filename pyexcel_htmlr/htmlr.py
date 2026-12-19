@@ -41,41 +41,33 @@ class HtmlTable(ISheet):
                 yield element
 
     def column_iterator(self, row):
+        # Age every active rowspan once per row, even when it occupies
+        # the last columns and there is no following cell to visit them.
+        occupied = self.__column_span
+        self.__column_span = {
+            column: left - 1
+            for column, left in occupied.items()
+            if left > 1
+        }
         index = 0
         for element in row.xpath(ALL_TABLE_COLUMNS):
-            # generate '' due to previous rowspan
-            while index in self.__column_span:
-                # and keep generating '' if next index is in the list
-                self.__column_span[index] -= 1
-                if self.__column_span[index] == 0:
-                    del self.__column_span[index]
+            while index in occupied:
                 yield ""
                 index += 1
 
-            cell_text = text_from_element(element)
-            yield self.__convert_cell(cell_text)
-            row_span = get_attribute("colspan", element)
-            col_span = get_attribute("rowspan", element)
-            if row_span > 1:
-                # generate '' due to colspan
-                if col_span > 1:
-                    for offset in range(row_span):
-                        if offset > 0:
-                            # for next cell, give full col span
-                            self.__column_span[index + offset] = col_span
-                        else:
-                            # for current cell, give -1 because it has been
-                            # yielded
-                            self.__column_span[index + offset] = col_span - 1
+            width = max(1, get_attribute("colspan", element))
+            height = get_attribute("rowspan", element)
+            for offset in range(width):
+                if height > 1:
+                    self.__column_span[index] = height - 1
+                if offset == 0:
+                    yield self.__convert_cell(text_from_element(element))
                 else:
-                    # no col span found, so just repeat in the same row
-                    for _ in range(row_span - 1):
-                        yield ""
-                        index += 1
-            else:
-                if col_span > 1:
-                    self.__column_span[index] = col_span - 1
-            # next index
+                    yield ""
+                index += 1
+
+        while index in occupied:
+            yield ""
             index += 1
 
     def __convert_cell(self, cell_text):
