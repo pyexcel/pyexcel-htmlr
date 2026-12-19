@@ -55,3 +55,17 @@ def test_span():
 
 def get_fixture(file_name):
     return os.path.join("tests", "fixtures", file_name)
+
+
+def test_rowspan_expires_even_when_no_data_cell_follows_it():
+    sheet = p.get_sheet(
+        file_type="html",
+        file_content=(
+            "<table>"
+            "<tr><td>A</td><td rowspan='2' colspan='2'>B</td></tr>"
+            "<tr><td>C</td></tr>"
+            "<tr><td>D</td><td>E</td><td>F</td></tr>"
+            "</table>"
+        ),
+    )
+    eq_(sheet.to_array(), [["A", "B", ""], ["C", "", ""], ["D", "E", "F"]])
