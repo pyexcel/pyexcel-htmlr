@@ -38,6 +38,17 @@ def test_complex_html():
     assert book[0][0, 0] == "headfootbody"
 
 
+def test_nested_table_cells_stay_in_their_own_sheet():
+    html = (
+        "<table><tr><th>Details</th><th>Total</th></tr>"
+        "<tr><td><table><tr><th>Units</th><td>3</td></tr>"
+        "</table></td><td>90</td></tr></table>"
+    )
+    book = p.get_book(file_content=html, file_type="html")
+    assert book[0].to_array() == [["Details", "Total"], ["Units3", 90]]
+    assert book[1].to_array() == [["Units", 3]]
+
+
 def test_span():
     sheet = p.get_sheet(file_name=get_fixture("rowcolspan.html"))
     print(sheet)
