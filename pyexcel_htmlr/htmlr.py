@@ -14,7 +14,8 @@ import html5lib
 import pyexcel_io.service as service
 from pyexcel_io.plugin_api import ISheet, IReader, NamedContent
 
-ALL_TABLE_COLUMNS = './/*[name()="td" or name()="th"]'
+# Nested tables are separate sheets. Only direct cells define this row.
+ALL_TABLE_COLUMNS = "./td | ./th"
 
 
 class HtmlTable(ISheet):
