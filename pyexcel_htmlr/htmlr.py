@@ -25,11 +25,13 @@ class HtmlTable(ISheet):
         auto_detect_int=True,
         auto_detect_float=True,
         auto_detect_datetime=True,
+        ignore_infinity=True,
     ):
         self._native_sheet = sheet
         self.__auto_detect_int = auto_detect_int
         self.__auto_detect_float = auto_detect_float
         self.__auto_detect_datetime = auto_detect_datetime
+        self.__ignore_infinity = ignore_infinity
         self.__xml_table = self._native_sheet.payload
         self.__column_span = {}
 
