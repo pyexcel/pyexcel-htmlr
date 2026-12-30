@@ -49,6 +49,21 @@ def test_nested_table_cells_stay_in_their_own_sheet():
     assert book[1].to_array() == [["Units", 3]]
 
 
+def test_infinity_is_text():
+    html = (
+        "<table><tr><td>Infinity</td><td>-inf</td><td>1e999</td>"
+        "<td>1.5</td><td>nan</td></tr></table>"
+    )
+    sheet = p.get_sheet(file_content=html, file_type="html")
+    assert sheet.row[0] == ["Infinity", "-inf", "1e999", 1.5, "nan"]
+
+    sheet = p.get_sheet(
+        file_content=html, file_type="html", ignore_infinity=False
+    )
+    infinity = float("inf")
+    assert sheet.row[0] == [infinity, -infinity, infinity, 1.5, "nan"]
+
+
 def test_span():
     sheet = p.get_sheet(file_name=get_fixture("rowcolspan.html"))
     print(sheet)
